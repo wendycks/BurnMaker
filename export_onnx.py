@@ -119,7 +119,7 @@ B2 B3 B4 B5 B6 B7 B8 B8A B11 B12
 Use the first post-containment observation (T0). No SCL or reference
 label band is required for ENVI deployment.
 
-The standalone preprocessing.py adapter accepts raw reflectance digital
+The standalone preprocessor.py adapter accepts raw reflectance digital
 numbers (scale factor 10000) or reflectance already scaled to [0, 1].
 Its default auto mode divides by 10000 when the maximum finite input
 value exceeds 1. This is a tile-level heuristic. For consistent scaling
@@ -131,8 +131,8 @@ when the raster's units are known, set REFLECTANCE_MODE to "raw" or
 | Setting | Value |
 | --- | --- |
 | Input model | <model>_T0.onnx |
-| Input preprocessor | Standalone preprocessing.py |
-| Input postprocessor | Standalone output adapter |
+| Input preprocessor | Standalone preprocessor.py |
+| Input postprocessor | Standalone postprocessor adapter |
 | Model type | Pixel Segmentation |
 | Architecture | Selected model architecture |
 | Model name | Selected model name, T0 Burn Scars |
