@@ -333,6 +333,64 @@ Use **Deep Learning Pixel Classification** with the configured model and the ten
 
 Convert the burned class to a vector layer using the available ENVI raster-to-vector or class activation polygon tools. The expected output products are a burned probability raster, a binary mask and a georeferenced perimeter.
 
+## 🛰️ Example Application: Pine Gulch Fire, Colorado
+
+The 2020 Pine Gulch Fire demonstrates the complete BurnMaker workflow, from multispectral satellite imagery to automated wildfire perimeter delineation using a single post-containment Sentinel-2 observation.
+
+### 1. Multispectral input preparation
+
+![Pine Gulch spectral inputs](assets/pine_gulch_spectral.png)
+
+*False-color composite (SWIR2, NIR, Red) and ten Sentinel-2 spectral bands standardized to a 10 m spatial grid. The yellow boundary represents the original MTBS reference perimeter.*
+
+### 2. From pixel prediction to wildfire perimeter
+
+![Pine Gulch prediction workflow](assets/pine_gulch_workflow.png)
+
+*DeepLabV3+ prediction workflow: continuous burn probability, binary classification, spatial refinement and final wildfire perimeter overlaid on Sentinel-2 imagery.*
+
+### 3. Model performance at Pine Gulch
+
+![Pine Gulch model performance](assets/pine_gulch_performance.png)
+
+*All five architectures achieved F1 scores of approximately 0.96 and IoU values ranging from 0.92 to 0.93, demonstrating strong spatial agreement with the MTBS reference perimeter.*
+
+### 4. Performance across contrasting landscapes
+
+![Comparison across four wildfire events](assets/fire_comparison.png)
+
+*Comparison of five segmentation architectures across Bourbonais Creek (Kansas), Pine Gulch (Colorado), Gravel Pit (Minnesota) and MOC (California).*
+
+These examples demonstrate model performance across contrasting vegetation communities, agricultural landscapes and environmental conditions. Pre-fire imagery is presented for visual interpretation only. All model predictions are generated exclusively from the post-containment T0 observation.
+
+## 📥 Sample Case
+
+Representative Harmonized Sentinel-2 Level-2A GeoTIFFs for testing BurnMaker in ENVI will be available in the [examples/](examples/) directory.
+
+Each sample contains ten spectral bands standardized to a 10 m spatial resolution:
+
+| Band order | Sentinel-2 band |
+| --- | --- |
+| 1 | B2 |
+| 2 | B3 |
+| 3 | B4 |
+| 4 | B5 |
+| 5 | B6 |
+| 6 | B7 |
+| 7 | B8 |
+| 8 | B8A |
+| 9 | B11 |
+| 10 | B12 |
+
+### Try BurnMaker yourself
+
+1. Download a sample Sentinel-2 image.
+2. Select a pretrained ONNX model from [GitHub Releases](https://github.com/wendycks/BurnMaker/releases).
+3. Follow the [ENVI deployment instructions](#envi-deployment).
+4. Generate a burned area map and wildfire perimeter.
+
+> 🔥 No model retraining, pre-fire imagery or programming expertise is required for ENVI deployment.
+
 ## Reproduce the training workflow
 
 <details>
