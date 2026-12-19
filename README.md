@@ -10,7 +10,7 @@ The repository connects the complete model development workflow in Python with d
 
 **[⬇️ Model downloads](https://github.com/wendycks/BurnMaker/releases)** · **[🚀 ENVI quick start](#envi-deployment)** · **[🧠 Models](#model-architectures)** · **[🛠️ Reproduce training](#reproduce-the-training-workflow)**
 
-## What's in this repository?
+## 📂 What's in this repository?
 
 | Component | Description |
 | :--- | :--- |
@@ -23,9 +23,10 @@ The repository connects the complete model development workflow in Python with d
 | [evaluate.py](evaluate.py) | Independent test evaluation and event-level performance summaries |
 | [export_onnx.py](export_onnx.py) | Checkpoint restoration, ONNX conversion and numerical parity verification |
 | [requirements.txt](requirements.txt) | Recorded Python package versions |
-| [envi/](envi/) | Shared input and output adapters for ENVI |
-| [GitHub Releases](https://github.com/wendycks/BurnMaker/releases) | Distribution of the five trained ONNX models |
-| `examples/` | Representative Sentinel-2 scenes for demonstration (to be added) |
+| [envi/](envi/) | Shared input and output adapters for ENVI deployment |
+| [assets/](assets/) | Workflow diagrams, spectral illustrations, model comparisons and case study figures |
+| [GitHub Releases](https://github.com/wendycks/BurnMaker/releases/tag/v1.0.0) | Five trained ONNX models and the downloadable example dataset |
+| [BurnMaker_examples.zip](https://github.com/wendycks/BurnMaker/releases/download/v1.0.0/BurnMaker_examples.zip) | Four Sentinel-2 sample scenes, predictions from all five models for three independent test fires, MTBS reference perimeters and First Point imagery for the ENVI tutorial |
 
 <details>
 <summary>📂 View repository and release organization</summary>
@@ -369,20 +370,19 @@ Convert the burned class to a vector layer using the available ENVI raster-to-ve
 
 Three representative wildfire events from the independent test dataset
 are provided for demonstrating BurnMaker in ENVI.
-
+[📦 Download example imagery and predictions (703 MiB)](https://github.com/wendycks/BurnMaker/releases/download/v1.0.0/BurnMaker_examples.zip)
 The original filenames follow the convention:
 `<event_id>_t0_<acquisition_date>.tif`
 
-| Fire name | State | MTBS event ID | Acquisition date | Download |
-| --- | --- | --- | --- | --- |
-| Pine Gulch | Colorado | CO3933610852620200731 | 2020-09-16 | [GeoTIFF (193 MB)](https://github.com/wendycks/BurnMaker/releases/download/v1.0.0/CO3933610852620200731_t0_2020-09-16.tif) |
-| 755 | Texas | TX2693409815820220216 | 2022-02-15 | [GeoTIFF (19 MB)](examples/TX2693409815820220216_t0_2022-02-15.tif) |
-| Goldwater | Arizona | AZ3268811247420230622 | 2023-08-10 | [GeoTIFF (17 MB)](examples/AZ3268811247420230622_t0_2023-08-10.tif) |
+| Fire name | State | MTBS event ID | Acquisition date |
+| --- | --- | --- | --- |
+| Pine Gulch | Colorado | CO3933610852620200731 | 2020-09-16 |
+| 755 | Texas | TX2693409815820220216 | 2022-02-15 |
+| Goldwater | Arizona | AZ3268811247420230622 | 2023-08-10 |
 
-Each GeoTIFF contains ten Harmonized Sentinel-2 Level-2A spectral
-bands on a common 10 m spatial grid, with original reflectance values,
-coordinate reference systems and georeferencing preserved.
 
+All samples (GeoTIFF) contains ten Harmonized Sentinel-2 Level-2A spectral
+bands on a common 10 m spatial grid. They are compatible with the five pretrained ONNX models and the shared ENVI processing adapters.
 | Band order | Sentinel-2 band |
 | --- | --- |
 | 1 | B2 |
@@ -395,10 +395,6 @@ coordinate reference systems and georeferencing preserved.
 | 8 | B8A |
 | 9 | B11 |
 | 10 | B12 |
-
-All samples are compatible with the five pretrained ONNX models
-and the shared ENVI processing adapters.
-Representative Harmonized Sentinel-2 Level-2A GeoTIFFs for testing BurnMaker in ENVI is available in the [examples/](examples/) directory.
 
 
 ## 🛰️ Example Application: Pine Gulch Fire, Colorado
