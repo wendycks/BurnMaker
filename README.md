@@ -463,7 +463,7 @@ The 2020 Pine Gulch Fire shows the full workflow: one post-containment Sentinel-
 
 *All five models reached F1 ≈ 0.96 (IoU 0.92–0.93) against the MTBS perimeter.*
 
-##🌲 Performance across landscapes
+## 🌲 Performance across landscapes
 
 ![Comparison across four wildfire events](assets/fire_comparison.png)
 
@@ -489,7 +489,7 @@ MTBS perimeters can also enclose unburned vegetation, so some apparent omission 
 
 > 🔥 No model retraining, pre-fire imagery or programming expertise is required for ENVI deployment.
 
-## Reproduce the training workflow
+## 🛠️ Reproduce the training workflow
 
 <details>
 <summary>🛠️ Install the Python environment</summary>
