@@ -3,6 +3,7 @@
 **From satellite imagery to wildfire perimeters.**
 
 **ASPRS 2026 GeoChallenge | Team BurnMakers | Purdue University**
+![Wildfire Mapping Abstract](assets/Wildfire Mapping Abstract.png)
 
 BurnMaker is a multispectral deep learning framework for automated wildfire perimeter mapping. It converts a single suitable post-containment Sentinel-2 observation into a burned area probability map, a binary classification and a GIS-ready wildfire perimeter. Five segmentation architectures provide complementary options for spatial accuracy, computational efficiency and transfer learning.
 
