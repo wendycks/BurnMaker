@@ -4,9 +4,9 @@
 
 **ASPRS 2026 GeoChallenge | Team BurnMakers | Purdue University**
 
-BurnMaker is a multispectral deep learning framework for automated wildfire perimeter mapping. It converts a single suitable post-containment Sentinel-2 observation into a burned area probability map, a binary classification and a GIS-ready wildfire perimeter. Five segmentation architectures provide complementary options for spatial accuracy, computational efficiency and transfer learning.
+BurnMaker is a multispectral deep learning framework for wildfire perimeter mapping. It converts a single suitable post-containment Sentinel-2 observation, with no pre-fire imagery required, into a burned area probability map, a binary classification and a GIS-ready wildfire perimeter. Five segmentation architectures cover different trade-offs: DeepLabV3+ for the best accuracy, Burnt-Net for the smallest footprint, and Prithvi-EO-2.0 for transfer from a geospatial foundation model.
 
-The repository connects the complete model development workflow in Python with deployment in ENVI through pretrained ONNX models. Users can perform inference without recreating the original training environment.
+The repository connects the complete model development workflow in Python with deployment in ENVI through pretrained ONNX models. Users can run inference without recreating the training environment.
 
 **[⬇️ Model downloads](https://github.com/wendycks/BurnMaker/releases)** · **[🚀 ENVI quick start](#envi-deployment)** · **[🧠 Models](#model-architectures)** · **[🛠️ Reproduce training](#reproduce-the-training-workflow)**
 
@@ -14,7 +14,7 @@ The repository connects the complete model development workflow in Python with d
 
 | Component | Description |
 | :--- | :--- |
-| [sentinel2_acquisition.js](sentinel2_acquisition.js) | Google Earth Engine script for wildfire image acquisition, cloud screening, observation selection and 10 m multispectral GeoTIFF export |
+| [sentinel2_acquisition.js](S2_acquisition.js) | Google Earth Engine script for wildfire image acquisition, cloud screening, observation selection and 10 m multispectral GeoTIFF export |
 | [config.py](config.py) | Dataset paths, spectral bands, model configurations, training hyperparameters and output settings |
 | [dataset.py](dataset.py) | Event matching, MTBS geometry validation, rasterization, SCL masking, patch extraction and DataLoaders |
 | [models.py](models.py) | Five segmentation architectures with a common binary output interface |
@@ -72,9 +72,8 @@ Training imagery, full reference datasets, PyTorch checkpoints and generated tra
 
 ## Why BurnMaker?
 
-Wildfires alter vegetation cover, ecosystem structure, soils and hydrological processes. Mapping wildfire extent supports damage assessment, post-fire management, ecological monitoring and recovery planning. GIS connects these mapped boundaries to affected infrastructure, communities and land cover, while remote sensing provides consistent observations over large and inaccessible areas.
+Existing burned area workflows often depend on pre- and post-fire image pairs and manual cleanup. BurnMaker needs only one post-containment Sentinel-2 scene and produces a GIS-ready perimeter, so agencies and analysts can map a fire without assembling a time series.
 
-BurnMaker estimates fire extent by learning the spatial and multispectral characteristics of burned landscapes. Its single observation design reduces the image acquisition and preprocessing burden for operational mapping.
 ![Wildfire Mapping Abstract](<assets/Wildfire Mapping Abstract.png>)
 
 ## 🔄 Project Workflow
@@ -84,13 +83,13 @@ The BurnMaker framework consists of three main stages:
 
 The workflow separates computational model development from operational deployment, allowing users to generate wildfire perimeters in ENVI without retraining the models.
 
-## Data and preprocessing
+## 📊 Data and preprocessing
 
 ### Satellite imagery and reference data
 
 The dataset uses ESA Sentinel-2 Level-2A surface reflectance from the Google Earth Engine collection [COPERNICUS/S2_SR_HARMONIZED](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED). Harmonization accounts for the radiometric offset introduced by Sentinel-2 Processing Baseline 04.00 in January 2022, allowing observations before and after that change to share a consistent reflectance scale.
 
-The repository includes a [Google Earth Engine acquisition script](sentinel2_acquisition.js) that automates satellite image retrieval, temporal selection, cloud screening, spatial coverage assessment, same-day mosaicking and multispectral image export.
+The repository includes a [Google Earth Engine acquisition script](S2_acquisition.js) that automates satellite image retrieval, temporal selection, cloud screening, spatial coverage assessment, same-day mosaicking and multispectral image export.
 
 Wildfire perimeters from [Monitoring Trends in Burn Severity (MTBS)](https://www.mtbs.gov/) between 2020 and 2026 were matched with National Interagency Fire Center (NIFC) incident records. The acquisition region was defined using the bounding box of each fire perimeter buffered by 5 km.
 
@@ -99,7 +98,7 @@ Wildfire perimeters from [Monitoring Trends in Burn Severity (MTBS)](https://www
 | Parameter | Selection rule |
 | --- | --- |
 | Image collection | COPERNICUS/S2_SR_HARMONIZED |
-| Fire end date | First available record from FireOutDat, ControlDat or Containmen |
+| Fire end date | First available record from FireOutDat, ControlDat or Containment |
 | Pre-fire observation | Suitable observation within 60 days before ignition |
 | T0 observation | Closest qualifying acquisition to the reported fire end date |
 | T0 search window | 7 days before to 14 days after the fire end date |
@@ -117,7 +116,7 @@ Although pre-fire and post-fire image pairs were collected to characterize fire 
 <summary>🌍 Reproduce satellite imagery acquisition in Google Earth Engine</summary>
 
 1. Open the [Google Earth Engine Code Editor](https://code.earthengine.google.com/).
-2. Copy the contents of `sentinel2_acquisition.js` into the editor.
+2. Copy the contents of `S2_acquisition.js` into the editor.
 3. Configure your Earth Engine project and wildfire perimeter asset.
 4. Set `STAGE = 1` to select suitable acquisition dates and export the associated quality statistics.
 5. Set `STAGE = 2` to export the selected Sentinel-2 imagery to Google Drive.
@@ -131,18 +130,16 @@ The acquisition script exports 12-band GeoTIFFs containing:
 
 </details>
 
-### Dataset partitioning
+### Dataset Split
 
 Of 1,558 candidate fires, 1,238 had paired suitable observations, representing 2,476 images across 35 states. Events were stratified by state and assigned to training, validation and independent testing set before patch extraction.
 
-| Partition | Fire events | Target proportion |
+| Partition | Fire events | Proportion |
 | :--- | ---: | ---: |
 | Training | 743 | 60% |
 | Validation | 248 | 20% |
 | Testing | 247 | 20% |
 | **Total** | **1,238** | **100%** |
-
-These counts describe the reported paired-image cohort. Dataset verification separately checks matched reference IDs, invalid geometries and usable image patches. Invalid reference geometries are excluded from training and scored evaluation rather than relabeled as unburned land. All patches from a given fire remain within its assigned partition. 
 
 ### Spectral inputs
 
@@ -173,11 +170,11 @@ Reflectance digital numbers are clipped to the range [0, 1]. The SCL is used for
 | 2, 4, 5, 6, 7 | Retained observations |
 | 0, 1, 3, 8, 9, 10, 11 | Excluded: NoData, defective pixels, cloud shadows, clouds, cirrus and snow/ice |
 
-Raster windows are read on demand. Training and patch evaluation use 256 × 256 pixel patches with a stride of 256 pixels (2.56 km per patch at 10 m). Edge patches are padded when necessary, with padded pixels excluded from loss and metric calculations. Background patches are retained to represent nonburned landscapes.
+Raster windows are read on demand. Training and patch evaluation use 256 × 256 pixel patches with a stride of 256 pixels (2.56 km per patch at 10 m). Edge patches are padded when necessary, with padded pixels excluded from loss and metric calculations. Background patches are retained to represent unburned landscapes.
 
 </details>
 
-## Model architectures
+## 💻 Model architectures
 
 Five models are evaluated under the same metrics. All take 10 input channels at the public interface; Prithvi, which was pretrained on six bands, selects those six internally.
 
@@ -194,7 +191,7 @@ The reported methodology specifies ImageNet initialization for the three ResNet-
 <details>
 <summary>🧩 Burnt-Net — lightweight spatial segmentation</summary>
 
-Inspired by Seydi et al. (2022), our adapted Burnt-Net retains the U-shaped encoder and decoder but replaces the original morphological MRM and MP-MRM blocks with standard convolution blocks. Bilinear interpolation replaces transposed convolutions. It uses four feature resolutions (16, 32, 64 and 128 filters), skip connections, two 3 × 3 convolutions with batch normalization and ReLU in each block, and a 1 × 1 output convolution. The network is trained from scratch.
+Inspired by Seydi et al. (2022), our adapted Burnt-Net retains the U-shaped encoder and decoder but replaces the original morphological MRM and MP-MRM blocks with standard convolution blocks. Bilinear interpolation replaces transposed convolutions. It uses four feature resolutions (16, 32, 64 and 128 filters), skip connections, two 3 × 3 convolutions with batch normalization and ReLU in each block, and a 1 × 1 output convolution. 
 
 </details>
 
@@ -239,7 +236,7 @@ If the original model returns two logits, BurnMaker computes the burned logit mi
 
 </details>
 
-## Training and optimization
+## 💻 Training and optimization
 
 ### Masked hybrid loss
 
@@ -302,19 +299,7 @@ $$
 
 Results are computed over 247 independent test events at a threshold of 0.5 and rounded to two decimal places. Bold marks the highest displayed score per metric, including ties. DeepLabV3+ achieves the best IoU, F1, and recall; U-Net and U-Net++ tie for the highest precision; and U-Net and DeepLabV3+ tie for the highest accuracy. BurntNet has the smallest parameter footprint. 
 
-
-<details>
-<summary>🌲 Interpretation of representative fire examples</summary>
-
-The four representative fires illustrate the influence of surrounding land cover. All five models achieved approximately 0.96 F1 at Pine Gulch, Colorado, and 0.90 to 0.96 at MOC, California, where burned surfaces are contrasted against surrounding vegetation.
-
-At Gravel Pit, Minnesota, U-Net, U-Net++ and DeepLabV3+ achieved F1 values of approximately 0.88 to 0.92, while Burnt-Net and Prithvi achieved 0.60 and 0.65. Gravel Pit and Bourbonais Creek, Kansas, contain agricultural fields that can resemble burned areas in false-color composites. The observed commission errors in these landscapes are consistent with spectral confusion between fire-related vegetation loss and harvested or fallow fields.
-
-MTBS fire perimeters may enclose vegetation that remained unburned. Consequently, apparent omission errors within the perimeter can reflect a difference between the mapped fire extent and the spectrally observable burned surface.
-
-</details>
-
-## ENVI deployment
+## 💡 ENVI deployment
 
 ### 🚀 Quick start
 
@@ -338,8 +323,8 @@ Open **Configure ONNX Model** in ENVI.
 | Input preprocessor | `preprocessor.py` |
 | Input postprocessor | `postprocessor.py` |
 | Model type | Pixel Segmentation |
-| Architecture | Selected architecture |
-| Model name | BurnMaker – selected architecture |
+| Architecture | Selected <model> |
+| Model name | BurnMaker – selected <model> |
 | Model author | BurnMakers |
 | Model version | 1.0.0 |
 | Number of bands | 10 |
@@ -435,12 +420,12 @@ The Sentinel-2 image acquired on February 18, 2026, is provided
 without precomputed predictions, allowing users to generate their
 own wildfire perimeter.
 
-Refer to the [ENVI Application](#envi-application) section for
+Refer to the [ENVI Application](## 💡 ENVI deployment) section for
 the tutorial on model configuration, pixel classification and
 polygon generation.
 
 
-All samples (GeoTIFF) contains ten Harmonized Sentinel-2 Level-2A spectral
+Testing sets (GeoTIFF) contains ten Harmonized Sentinel-2 Level-2A spectral
 bands on a common 10 m spatial grid. They are compatible with the five pretrained ONNX models and the shared ENVI processing adapters.
 | Band order | Sentinel-2 band |
 | --- | --- |
@@ -458,37 +443,48 @@ bands on a common 10 m spatial grid. They are compatible with the five pretraine
 
 ## 🛰️ Example Application: Pine Gulch Fire, Colorado
 
-The 2020 Pine Gulch Fire demonstrates the complete BurnMaker workflow, from multispectral satellite imagery to automated wildfire perimeter delineation using a single post-containment Sentinel-2 observation.
+The 2020 Pine Gulch Fire shows the full workflow: one post-containment Sentinel-2 scene in, a wildfire perimeter out.
 
-### 1. Multispectral input preparation
+### Input
 
 ![Pine Gulch spectral inputs](assets/pine_gulch_spectral.png)
 
-*False-color composite (SWIR2, NIR, Red) and ten Sentinel-2 spectral bands standardized to a 10 m spatial grid. The yellow boundary represents the original MTBS reference perimeter.*
+*False-color composite (SWIR2, NIR, Red) and the ten spectral bands on a 10 m grid. The yellow outline is the MTBS reference perimeter.*
 
-### 2. From pixel prediction to wildfire perimeter
+### From probability to perimeter
 
 ![Pine Gulch prediction workflow](assets/pine_gulch_workflow.png)
 
-*DeepLabV3+ prediction workflow: continuous burn probability, binary classification, spatial refinement and final wildfire perimeter overlaid on Sentinel-2 imagery.*
+*DeepLabV3+: burn probability, binary mask, spatial refinement and final perimeter over Sentinel-2 imagery.*
 
-### 3. Model performance at Pine Gulch
+### Model performance
 
 ![Pine Gulch model performance](assets/pine_gulch_performance.png)
 
-*All five architectures achieved F1 scores of approximately 0.96 and IoU values ranging from 0.92 to 0.93, demonstrating strong spatial agreement with the MTBS reference perimeter.*
+*All five models reached F1 ≈ 0.96 (IoU 0.92–0.93) against the MTBS perimeter.*
 
-### 4. Performance across contrasting landscapes
+##🌲 Performance across landscapes
 
 ![Comparison across four wildfire events](assets/fire_comparison.png)
 
-*Comparison of five segmentation architectures across Bourbonais Creek (Kansas), Pine Gulch (Colorado), Gravel Pit (Minnesota) and MOC (California).*
+*Five architectures on Bourbonais Creek (Kansas), Pine Gulch (Colorado), Gravel Pit (Minnesota) and MOC (California). These four independent test fires were selected [state your criterion].*
+
+<details>
+<summary>🌲 Interpretation of the example fires</summary>
+
+Performance is strongest where burned areas contrast with the surrounding vegetation: F1 ≈ 0.96 at Pine Gulch and 0.90–0.96 at MOC.
+
+Agricultural landscapes are harder. At Gravel Pit, U-Net, U-Net++ and DeepLabV3+ reached F1 0.88–0.92, but Burnt-Net and Prithvi only 0.60 and 0.65. At Gravel Pit and Bourbonais Creek, commission errors are consistent with harvested or fallow fields resembling burn scars in false color.
+
+MTBS perimeters can also enclose unburned vegetation, so some apparent omission errors reflect the reference rather than the model.
+
+</details>
 
 ### Try BurnMaker yourself
 
 1. Download a sample Sentinel-2 image.
 2. Select a pretrained ONNX model from [GitHub Releases](https://github.com/wendycks/BurnMaker/releases).
-3. Follow the [ENVI deployment instructions](#envi-deployment).
+3. Follow the [ENVI deployment instructions](## 💡 ENVI deployment).
 4. Generate a burned area map and wildfire perimeter.
 
 > 🔥 No model retraining, pre-fire imagery or programming expertise is required for ENVI deployment.
@@ -571,7 +567,7 @@ Checkpoints are stored under the configured `MODEL_DIR`, with one validation-sel
 
 ## Scope and future work
 
-BurnMaker delineates observable post-fire burned areas rather than active fire progression, instantaneous flame extent or burn severity. Its probability maps are model estimates, not direct measurements of subpixel burned fraction. Differences in vegetation, agricultural land use, terrain and elapsed time since containment influence the spectral visibility of fire effects.
+BurnMaker delineates observable post-fire burned areas rather than active fire progression, instantaneous flame extent or burn severity. Its probability maps are model estimates, not direct measurements of subpixel burned fraction. Differences in vegetation, agricultural land use, terrain and elapsed time since t influence the spectral visibility of fire effects.
 
 Future work will investigate topographic and ecological covariates, compare Sentinel-2 performance with Landsat and other sensor missions, and evaluate transferability across continental and global wildfire environments.
 
@@ -579,7 +575,7 @@ Future work will investigate topographic and ecological covariates, compare Sent
 
 Developed by Team **BurnMakers**, seven Purdue University-affiliated researchers contributing complementary backgrounds to the ASPRS 2026 GeoChallenge. We acknowledge the Copernicus Sentinel-2 mission, Google Earth Engine, MTBS, NIFC, the IBM–NASA Prithvi initiative, and the model and software developers whose work supports this project.
 
-Verify the applicable model and data redistribution terms before distributing third-party weights or imagery. The repository's final licensing terms will be specified separately.
+Verify the applicable model and data redistribution terms before distributing third-party weights or imagery. 
 
 ## References and resources
 
