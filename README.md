@@ -26,7 +26,7 @@ The repository connects the complete model development workflow in Python with d
 | [envi/](envi/) | Shared input and output adapters for ENVI deployment |
 | [assets/](assets/) | Workflow diagrams, spectral illustrations, model comparisons and case study figures |
 | [GitHub Releases](https://github.com/wendycks/BurnMaker/releases/tag/v1.0.0) | Five trained ONNX models and the downloadable example dataset |
-| [BurnMaker_examples.zip](https://github.com/wendycks/BurnMaker/releases/download/v1.0.0/BurnMaker_examples.zip) | Four Sentinel-2 sample scenes, predictions from all five models for three independent test fires, MTBS reference perimeters and First Point imagery for the ENVI tutorial |
+| [BurnMaker_examples.zip](https://github.com/wendycks/BurnMaker/releases/download/v1.0.0/BurnMaker_examples.zip) | Five Sentinel-2 sample scenes, predictions from all five models for four independent test fires, MTBS reference perimeters and First Point imagery for the ENVI tutorial |
 
 <details>
 <summary>📂 View repository and release organization</summary>
@@ -49,11 +49,6 @@ BurnMaker/
 │   ├── preprocessor.py
 │   └── postprocessor.py
 └── assets/
-    ├── project_workflow.png
-    ├── pine_gulch_spectral.png
-    ├── pine_gulch_workflow.png
-    ├── pine_gulch_performance.png
-    └── fire_comparison.png
 
 GitHub Releases (v1.0.0)/
 ├── burntnet_T0.onnx
@@ -64,10 +59,6 @@ GitHub Releases (v1.0.0)/
 └── BurnMaker_examples.zip
     └── examples/
         ├── imagery/
-        │   ├── CO3933610852620200731_t0_2020-09-16.tif
-        │   ├── TX2693409815820220216_t0_2022-02-15.tif
-        │   ├── AZ3268811247420230622_t0_2023-08-10.tif
-        │   └── FLFirstPoint20260212_t0_2026-02-18.tif
         └── predictions/
             ├── false_color/
             ├── probability/
@@ -385,19 +376,67 @@ Use **Deep Learning Pixel Classification** with the configured model and the ten
 
 Convert the burned class to a vector layer using the available ENVI raster-to-vector or class activation polygon tools. The expected output products are a burned probability raster, a binary mask and a georeferenced perimeter.
 
-## 📥 Sample Imagery
+## 📦 Example Dataset and Model Predictions
 
-Three representative wildfire events from the independent test dataset
-are provided for demonstrating BurnMaker in ENVI.
-[📦 Download example imagery and predictions (703 MiB)](https://github.com/wendycks/BurnMaker/releases/download/v1.0.0/BurnMaker_examples.zip)
+[Download the BurnMaker example dataset](https://github.com/wendycks/BurnMaker/releases/download/v1.0.0/BurnMaker_examples.zip)
+
+The example dataset contains five Sentinel-2 scenes representing different
+landscape conditions and wildfire characteristics across the United States.
+
+### Available wildfire events
+
+| Fire | State | Event ID | Purpose |
+| :--- | :--- | :--- | :--- |
+| Pine Gulch | Colorado | `CO3933610852620200731` | Model comparison |
+| Gravel Pit | Minnesota | `MN4770309629020200521` | Model comparison |
+| MOC | California | `CA3780512029420200820` | Model comparison |
+| Bourbonais Creek | Kansas | `KS3919209595820201118` | Model comparison |
+| First Point | Florida | `FLFirstPoint20260212` | ENVI tutorial |
+
 The original filenames follow the convention:
 `<event_id>_t0_<acquisition_date>.tif`
 
-| Fire name | State | MTBS event ID | Acquisition date |
-| --- | --- | --- | --- |
-| Pine Gulch | Colorado | CO3933610852620200731 | 2020-09-16 |
-| 755 | Texas | TX2693409815820220216 | 2022-02-15 |
-| Goldwater | Arizona | AZ3268811247420230622 | 2023-08-10 |
+### 🔍 Reproducing the model comparison
+
+Pine Gulch, Gravel Pit, MOC and Bourbonais Creek are independent test
+events used to illustrate model performance across different landscape
+conditions, including forested and agricultural environments.
+
+For each event, the archive includes predictions from all five models:
+
+- BurntNet
+- U-Net
+- DeepLabV3+
+- U-Net++
+- Prithvi-EO-2.0
+
+### Available outputs
+
+| Output | Description |
+| :--- | :--- |
+| Input imagery | Ten-band Sentinel-2 surface reflectance GeoTIFF |
+| False color composite | Spectral visualization of burned areas and surrounding vegetation |
+| Probability raster | Predicted burn probability between 0 and 1, excluding NoData pixels |
+| Binary mask | Burned and unburned classification using a probability threshold of 0.5 |
+| Refined binary mask | Classification after spatial noise removal and hole filling |
+| Raw perimeter | Vector boundary generated directly from the predicted burn mask |
+| Refined perimeter | Spatially refined wildfire boundary |
+| MTBS reference perimeter | Reference geometry for spatial comparison |
+| JSON metadata | Information associated with the prediction outputs |
+
+### 🛰️ ENVI Tutorial: First Point Fire
+
+The First Point Fire in Florida, ignited on February 12, 2026,
+demonstrates the application of BurnMaker to a wildfire without
+an available MTBS reference perimeter in our dataset.
+
+The Sentinel-2 image acquired on February 18, 2026, is provided
+without precomputed predictions, allowing users to generate their
+own wildfire perimeter.
+
+Refer to the [ENVI Application](#envi-application) section for
+the tutorial on model configuration, pixel classification and
+polygon generation.
 
 
 All samples (GeoTIFF) contains ten Harmonized Sentinel-2 Level-2A spectral
