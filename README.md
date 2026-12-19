@@ -66,16 +66,9 @@ Wildfires alter vegetation cover, ecosystem structure, soils and hydrological pr
 BurnMaker estimates fire extent by learning the spatial and multispectral characteristics of burned landscapes. Its single observation design reduces the image acquisition and preprocessing burden for operational mapping.
 
 ## 🔄 Project Workflow
-
-![BurnMaker wildfire mapping workflow](assets/project_workflow.png)
-
 The BurnMaker framework consists of three main stages:
 
-| Stage | Workflow | Output |
-| --- | --- | --- |
-| 🛰️ **1. Prepare imagery** | MTBS and NIFC reference matching, Sentinel-2 acquisition, spatial buffering and quality screening in Google Earth Engine | Standardized 10 m multispectral imagery |
-| 🧠 **2. Train in Python** | Event-level partitioning, patch preparation, masked BCE + IoU optimization, checkpoint selection using validation IoU and independent test evaluation | Five trained segmentation models |
-| 🚀 **3. Deploy in ENVI** | ONNX model configuration, deep learning pixel classification and raster-to-vector conversion | Burn probability maps, classification rasters and wildfire perimeter polygons |
+![BurnMaker wildfire mapping workflow](assets/project_workflow.png)
 
 The workflow separates computational model development from operational deployment, allowing users to generate wildfire perimeters in ENVI without retraining the models.
 
