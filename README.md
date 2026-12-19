@@ -8,7 +8,7 @@ BurnMaker is a multispectral deep learning framework for wildfire perimeter mapp
 
 The repository connects the complete model development workflow in Python with deployment in ENVI through pretrained ONNX models. Users can run inference without recreating the training environment.
 
-**[⬇️ Model downloads](https://github.com/wendycks/BurnMaker/releases)** · **[🚀 ENVI quick start](#envi-deployment)** · **[🧠 Models](## 💻 Model architectures)** · **[🛠️ Reproduce training](#reproduce-the-training-workflow)**
+**[⬇️ Model downloads](https://github.com/wendycks/BurnMaker/releases/tag/v1.0.0)** · **[🚀 ENVI quick start](#-envi-deployment)** · **[🧠 Models](#-model-architectures)** · **[🛠️ Reproduce training](#-reproduce-the-training-workflow)**
 
 ## 📂 What's in this repository?
 
@@ -420,7 +420,7 @@ The Sentinel-2 image acquired on February 18, 2026, is provided
 without precomputed predictions, allowing users to generate their
 own wildfire perimeter.
 
-Refer to the [ENVI Application](## 💡 ENVI deployment) section for
+Refer to the [ENVI Application](#-envi-deployment) section for
 the tutorial on model configuration, pixel classification and
 polygon generation.
 
@@ -484,7 +484,7 @@ MTBS perimeters can also enclose unburned vegetation, so some apparent omission 
 
 1. Download a sample Sentinel-2 image.
 2. Select a pretrained ONNX model from [GitHub Releases](https://github.com/wendycks/BurnMaker/releases).
-3. Follow the [ENVI deployment instructions](## 💡 ENVI deployment).
+3. Follow the [ENVI deployment instructions](#-envi-deployment).
 4. Generate a burned area map and wildfire perimeter.
 
 > 🔥 No model retraining, pre-fire imagery or programming expertise is required for ENVI deployment.
