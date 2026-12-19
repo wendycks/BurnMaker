@@ -8,7 +8,7 @@ BurnMaker is a multispectral deep learning framework for wildfire perimeter mapp
 
 The repository connects the complete model development workflow in Python with deployment in ENVI through pretrained ONNX models. Users can run inference without recreating the training environment.
 
-**[⬇️ Model downloads](https://github.com/wendycks/BurnMaker/releases/tag/v1.0.0)** · **[🚀 ENVI quick start](#-envi-deployment)** · **[🧠 Models](#-model-architectures)** · **[🛠️ Reproduce training](#reproduce-the-mdoel-comparison)**
+**[⬇️ Model downloads](https://github.com/wendycks/BurnMaker/releases/tag/v1.0.0)** · **[🚀 ENVI quick start](#-envi-deployment)** · **[🧠 Models](#-model-architectures)** · **[🛠️ Reproduce training](#reproduce-the-model-comparison)**
 
 ## 📂 What's in this repository?
 
