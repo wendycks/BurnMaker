@@ -35,7 +35,9 @@ The repository connects the complete model development workflow in Python with d
 BurnMaker/
 ├── README.md
 ├── .gitignore
+├── LICENSE
 ├── requirements.txt
+├── sentinel2_acquisition.js
 ├── config.py
 ├── dataset.py
 ├── models.py
@@ -46,14 +48,31 @@ BurnMaker/
 ├── envi/
 │   ├── preprocessor.py
 │   └── postprocessor.py
-└── examples/                  # Planned demonstration imagery
+└── assets/
+    ├── project_workflow.png
+    ├── pine_gulch_spectral.png
+    ├── pine_gulch_workflow.png
+    ├── pine_gulch_performance.png
+    └── fire_comparison.png
 
-GitHub Releases/
+GitHub Releases (v1.0.0)/
 ├── burntnet_T0.onnx
 ├── unet_T0.onnx
 ├── deeplabv3plus_T0.onnx
 ├── unetpp_T0.onnx
-└── prithvi_T0.onnx
+├── prithvi_T0.onnx
+└── BurnMaker_examples.zip
+    └── examples/
+        ├── imagery/
+        │   ├── CO3933610852620200731_t0_2020-09-16.tif
+        │   ├── TX2693409815820220216_t0_2022-02-15.tif
+        │   ├── AZ3268811247420230622_t0_2023-08-10.tif
+        │   └── FLFirstPoint20260212_t0_2026-02-18.tif
+        └── predictions/
+            ├── false_color/
+            ├── probability/
+            ├── binary_mask/
+            └── perimeter/
 ```
 
 Training imagery, full reference datasets, PyTorch checkpoints and generated training outputs are maintained outside the source repository. ONNX models are distributed separately as release assets.
