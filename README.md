@@ -14,6 +14,7 @@ The repository connects the complete model development workflow in Python with d
 
 | Component | Description |
 | :--- | :--- |
+| [sentinel2_acquisition.js](sentinel2_acquisition.js) | Google Earth Engine script for wildfire image acquisition, cloud screening, observation selection and 10 m multispectral GeoTIFF export |
 | [config.py](config.py) | Dataset paths, spectral bands, model configurations, training hyperparameters and output settings |
 | [dataset.py](dataset.py) | Event matching, MTBS geometry validation, rasterization, SCL masking, patch extraction and DataLoaders |
 | [models.py](models.py) | Five segmentation architectures with a common binary output interface |
@@ -64,11 +65,19 @@ Wildfires alter vegetation cover, ecosystem structure, soils and hydrological pr
 
 BurnMaker estimates fire extent by learning the spatial and multispectral characteristics of burned landscapes. Its single observation design reduces the image acquisition and preprocessing burden for operational mapping.
 
-## Workflow
+## 🔄 Project Workflow
 
-```
-TO BE INSERTED
-```
+![BurnMaker wildfire mapping workflow](assets/project_workflow.png)
+
+The BurnMaker framework consists of three main stages:
+
+| Stage | Workflow | Output |
+| --- | --- | --- |
+| 🛰️ **1. Prepare imagery** | MTBS and NIFC reference matching, Sentinel-2 acquisition, spatial buffering and quality screening in Google Earth Engine | Standardized 10 m multispectral imagery |
+| 🧠 **2. Train in Python** | Event-level partitioning, patch preparation, masked BCE + IoU optimization, checkpoint selection using validation IoU and independent test evaluation | Five trained segmentation models |
+| 🚀 **3. Deploy in ENVI** | ONNX model configuration, deep learning pixel classification and raster-to-vector conversion | Burn probability maps, classification rasters and wildfire perimeter polygons |
+
+The workflow separates computational model development from operational deployment, allowing users to generate wildfire perimeters in ENVI without retraining the models.
 
 ## Data and preprocessing
 
@@ -76,16 +85,46 @@ TO BE INSERTED
 
 The dataset uses ESA Sentinel-2 Level-2A surface reflectance from the Google Earth Engine collection [COPERNICUS/S2_SR_HARMONIZED](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED). Harmonization accounts for the radiometric offset introduced by Sentinel-2 Processing Baseline 04.00 in January 2022, allowing observations before and after that change to share a consistent reflectance scale.
 
+The repository includes a [Google Earth Engine acquisition script](sentinel2_acquisition.js) that automates satellite image retrieval, temporal selection, cloud screening, spatial coverage assessment, same-day mosaicking and multispectral image export.
+
 Wildfire perimeters from [Monitoring Trends in Burn Severity (MTBS)](https://www.mtbs.gov/) between 2020 and 2026 were matched with National Interagency Fire Center (NIFC) incident records. The acquisition region was defined using the bounding box of each fire perimeter buffered by 5 km.
 
-| Acquisition | Selection rule |
-| :--- | :--- |
-| Pre-fire | Most recent suitable observation within 60 days before ignition |
-| Post-fire (T0) | First suitable observation after the NIFC-reported containment date |
-| Initial scene screening | Reject scenes with cloud cover of 80% or greater |
-| Local quality screening | Assess cloud coverage within the buffered fire bounding box |
+### Image acquisition criteria
 
-Although image pairs were collected to characterize fire events, **only the post-containment T0 observation is supplied to the five trained models**. Pre-fire imagery and temporal differencing are not required for deployment.
+| Parameter | Selection rule |
+| --- | --- |
+| Image collection | COPERNICUS/S2_SR_HARMONIZED |
+| Fire end date | First available record from FireOutDat, ControlDat or Containmen |
+| Pre-fire observation | Suitable observation within 60 days before ignition |
+| T0 observation | Closest qualifying acquisition to the reported fire end date |
+| T0 search window | 7 days before to 14 days after the fire end date |
+| Initial scene screening | Tile-level cloud coverage below 80% |
+| Minimum local data coverage | 95% |
+| Minimum local clear-pixel fraction | 80%, assessed using SCL |
+| Spatial extent | 5 km buffered fire bounding box |
+| Output resolution | 10 m |
+| Output coordinate system | Local UTM zone |
+| Output format | GeoTIFF |
+
+Although pre-fire and post-fire image pairs were collected to characterize fire events, only the T0 observation is supplied to the five trained models. Pre-fire imagery and temporal differencing are not required for deployment.
+
+<details>
+<summary>🌍 Reproduce satellite imagery acquisition in Google Earth Engine</summary>
+
+1. Open the [Google Earth Engine Code Editor](https://code.earthengine.google.com/).
+2. Copy the contents of `sentinel2_acquisition.js` into the editor.
+3. Configure your Earth Engine project and wildfire perimeter asset.
+4. Set `STAGE = 1` to select suitable acquisition dates and export the associated quality statistics.
+5. Set `STAGE = 2` to export the selected Sentinel-2 imagery to Google Drive.
+6. Download the exported GeoTIFFs for subsequent dataset preparation or ENVI deployment.
+
+The acquisition script exports 12-band GeoTIFFs containing:
+
+- Ten Sentinel-2 spectral bands
+- Scene Classification Layer (SCL)
+- Binary reference label
+
+</details>
 
 ### Dataset partitioning
 
@@ -333,6 +372,25 @@ Use **Deep Learning Pixel Classification** with the configured model and the ten
 
 Convert the burned class to a vector layer using the available ENVI raster-to-vector or class activation polygon tools. The expected output products are a burned probability raster, a binary mask and a georeferenced perimeter.
 
+## 📥 Sample Cases
+
+Representative Harmonized Sentinel-2 Level-2A GeoTIFFs for testing BurnMaker in ENVI is available in the [examples/](examples/) directory.
+
+Each sample contains ten spectral bands standardized to a 10 m spatial resolution:
+
+| Band order | Sentinel-2 band |
+| --- | --- |
+| 1 | B2 |
+| 2 | B3 |
+| 3 | B4 |
+| 4 | B5 |
+| 5 | B6 |
+| 6 | B7 |
+| 7 | B8 |
+| 8 | B8A |
+| 9 | B11 |
+| 10 | B12 |
+
 ## 🛰️ Example Application: Pine Gulch Fire, Colorado
 
 The 2020 Pine Gulch Fire demonstrates the complete BurnMaker workflow, from multispectral satellite imagery to automated wildfire perimeter delineation using a single post-containment Sentinel-2 observation.
@@ -360,27 +418,6 @@ The 2020 Pine Gulch Fire demonstrates the complete BurnMaker workflow, from mult
 ![Comparison across four wildfire events](assets/fire_comparison.png)
 
 *Comparison of five segmentation architectures across Bourbonais Creek (Kansas), Pine Gulch (Colorado), Gravel Pit (Minnesota) and MOC (California).*
-
-These examples demonstrate model performance across contrasting vegetation communities, agricultural landscapes and environmental conditions. Pre-fire imagery is presented for visual interpretation only. All model predictions are generated exclusively from the post-containment T0 observation.
-
-## 📥 Sample Case
-
-Representative Harmonized Sentinel-2 Level-2A GeoTIFFs for testing BurnMaker in ENVI will be available in the [examples/](examples/) directory.
-
-Each sample contains ten spectral bands standardized to a 10 m spatial resolution:
-
-| Band order | Sentinel-2 band |
-| --- | --- |
-| 1 | B2 |
-| 2 | B3 |
-| 3 | B4 |
-| 4 | B5 |
-| 5 | B6 |
-| 6 | B7 |
-| 7 | B8 |
-| 8 | B8A |
-| 9 | B11 |
-| 10 | B12 |
 
 ### Try BurnMaker yourself
 
