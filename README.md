@@ -365,11 +365,23 @@ Use **Deep Learning Pixel Classification** with the configured model and the ten
 
 Convert the burned class to a vector layer using the available ENVI raster-to-vector or class activation polygon tools. The expected output products are a burned probability raster, a binary mask and a georeferenced perimeter.
 
-## 📥 Sample Cases
+## 📥 Sample Imagery
 
-Representative Harmonized Sentinel-2 Level-2A GeoTIFFs for testing BurnMaker in ENVI is available in the [examples/](examples/) directory.
+Three representative wildfire events from the independent test dataset
+are provided for demonstrating BurnMaker in ENVI.
 
-Each sample contains ten spectral bands standardized to a 10 m spatial resolution:
+The original filenames follow the convention:
+`<event_id>_t0_<acquisition_date>.tif`
+
+| Fire name | State | MTBS event ID | Acquisition date | Download |
+| --- | --- | --- | --- | --- |
+| Pine Gulch | Colorado | CO3933610852620200731 | 2020-09-16 | [GeoTIFF (193 MB)](https://github.com/wendycks/BurnMaker/releases/download/v1.0.0/CO3933610852620200731_t0_2020-09-16.tif) |
+| 755 | Texas | TX2693409815820220216 | 2022-02-15 | [GeoTIFF (19 MB)](examples/TX2693409815820220216_t0_2022-02-15.tif) |
+| Goldwater | Arizona | AZ3268811247420230622 | 2023-08-10 | [GeoTIFF (17 MB)](examples/AZ3268811247420230622_t0_2023-08-10.tif) |
+
+Each GeoTIFF contains ten Harmonized Sentinel-2 Level-2A spectral
+bands on a common 10 m spatial grid, with original reflectance values,
+coordinate reference systems and georeferencing preserved.
 
 | Band order | Sentinel-2 band |
 | --- | --- |
@@ -383,6 +395,11 @@ Each sample contains ten spectral bands standardized to a 10 m spatial resolutio
 | 8 | B8A |
 | 9 | B11 |
 | 10 | B12 |
+
+All samples are compatible with the five pretrained ONNX models
+and the shared ENVI processing adapters.
+Representative Harmonized Sentinel-2 Level-2A GeoTIFFs for testing BurnMaker in ENVI is available in the [examples/](examples/) directory.
+
 
 ## 🛰️ Example Application: Pine Gulch Fire, Colorado
 
